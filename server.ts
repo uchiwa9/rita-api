@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';import cors from 'cors';import helmet from 'helmet';
 import {Pool} from 'pg';import nodemailer from 'nodemailer';import crypto from 'crypto';
 import {z} from 'zod';import {createClerkClient,verifyToken} from '@clerk/backend';
-const FRONTS=process.env.FRONTEND_URL||'http://localhost:3000',FRONT=FRONTS.split(',')[0].trim(),MAIL='ritatechnology@gmail.com',ADMIN=(process.env.ADMIN_EMAIL||'').toLowerCase();
+const FRONTS=process.env.FRONTEND_URL||'http://localhost:3000',FRONT=FRONTS.split(',')[0].trim(),MAIL='ritatechnology.tech@gmail.com',ADMIN=(process.env.ADMIN_EMAIL||'').toLowerCase();
 const db=new Pool({connectionString:process.env.DATABASE_URL,max:3,ssl:/supabase|pooler/.test(process.env.DATABASE_URL||'')?{rejectUnauthorized:false}:undefined});
 const NOTCH='https://api.notchpay.co',NKEY=process.env.NOTCHPAY_KEY||'',NSECRET=process.env.NOTCHPAY_WEBHOOK_SECRET||'';
 const nh=()=>({Authorization:NKEY,'Content-Type':'application/json',Accept:'application/json'});
