@@ -24,8 +24,10 @@ async function confirm(o:any):Promise<boolean>{if(!NKEY||o.status==='paid')retur
  return false}
 // Webhook Notch Pay : signature HMAC-SHA256 du corps brut (avant express.json)
 app.post('/api/webhook',express.raw({type:'*/*'}),async(req,res)=>{try{
- const sig=String(req.headers['x-notch-signature']||''),good=crypto.createHmac('sha256',NSECRET).update(req.body).digest('hex');
- if(!NSECRET||sig.length!==good.length||!crypto.timingSafeEqual(Buffer.from(sig),Buffer.from(good)))return res.status(400).send('Signature invalide');
+ // La doc Notch Pay décrit 2 formats : HMAC-SHA256(corps, hash) ou SHA256(hash). On accepte les deux ; confirm() re-vérifie de toute façon auprès de Notch Pay.
+ const sig=String(req.headers['x-notch-signature']||''),good=crypto.createHmac('sha256',NSECRET).update(req.body).digest('hex'),alt=crypto.createHash('sha256').update(NSECRET).digest('hex');
+ const same=(a:string,b:string)=>a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
+ if(!NSECRET||!(same(sig,good)||same(sig,alt)))return res.status(400).send('Signature invalide');
  const ev=JSON.parse(req.body.toString()),d=ev.data||{};
  if(ev.type==='payment.complete'){await init();const refs=[d.reference,d.merchant_reference,d.trxref].filter(Boolean);
   const o=(await db.query('SELECT * FROM orders WHERE notch_ref=ANY($1) OR notch_trx=ANY($1) LIMIT 1',[refs])).rows[0];if(o)await confirm(o)}
